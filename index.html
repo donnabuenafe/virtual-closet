@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Closet | The Clueless Edit</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-color: #FDFCF5;       /* Creamy off-white */
+            --card-bg: #FFFFFF;        /* Polaroid White */
+            --text-color: #4A4A4A;     /* Soft Charcoal */
+            --accent-color: #D4AF37;   /* Muted Gold */
+            --shadow: 0 10px 20px rgba(0,0,0,0.08);
+            --transition-speed: 0.4s;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Lato', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        /* --- CLOTHING SLOTS (The Polaroid Look) --- */
+        .slot-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card-bg);
+            padding: 15px;
+            box-shadow: var(--shadow);
+            border-radius: 4px; /* Slight rounding, not too much */
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ccc;
+            transition: color 0.3s;
+            padding: 0 10px;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-color);
+        }
+
+        .image-frame {
+            width: 180px;
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+            background-color: #f0f0f0;
+        }
+
+        .garment-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        /* Class to handle fade effect */
+        .fade-out {
+            opacity: 0;
+        }
+
+        /* --- SHUFFLE BUTTON --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        #shuffle-btn {
+            background-color: var(--text-color);
+            color: white;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            padding: 15px 40px;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #shuffle-btn:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 400px) {
+            .image-frame { width: 140px; height: 140px; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>The Closet</h1>
+            <p class="subtitle">Outfit Randomizer</p>
+        </header>
+
+        <div class="slot-container">
+            <button class="nav-btn" onclick="changeItem('top', -1)">&#10094;</button>
+            <div class="image-frame">
+                <img id="img-top" class="garment-img" src="" alt="Top">
+            </div>
+            <button class="nav-btn" onclick="changeItem('top', 1)">&#10095;</button>
+        </div>
+
+        <div class="slot-container">
+            <button class="nav-btn" onclick="changeItem('bottom', -1)">&#10094;</button>
+            <div class="image-frame">
+                <img id="img-bottom" class="garment-img" src="" alt="Bottom">
+            </div>
+            <button class="nav-btn" onclick="changeItem('bottom', 1)">&#10095;</button>
+        </div>
+
+        <div class="slot-container">
+            <button class="nav-btn" onclick="changeItem('shoe', -1)">&#10094;</button>
+            <div class="image-frame">
+                <img id="img-shoe" class="garment-img" src="" alt="Shoes">
+            </div>
+            <button class="nav-btn" onclick="changeItem('shoe', 1)">&#10095;</button>
+        </div>
+
+        <div class="controls">
+            <button id="shuffle-btn" onclick="shuffleAll()">Shuffle Outfit</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA CONFIGURATION ---
+        
+        /* INSTRUCTIONS:
+           Replace the placeholder URLs below with your own image paths.
+           Example: 'images/white-tee.jpg', 'https://mysite.com/shirt.png'
+        */
+
+        const wardrobe = {
+            top: [
+                'https://placehold.co/400x400/FFB6C1/white?text=Silk+Blouse',
+                'https://placehold.co/400x400/ADD8E6/white?text=Crop+Top',
+                'https://placehold.co/400x400/FFE4B5/black?text=Vintage+Tee',
+                'https://placehold.co/400x400/E6E6FA/black?text=Cardigan'
+            ],
+            bottom: [
+                'https://placehold.co/400x400/708090/white?text=Plaid+Skirt',
+                'https://placehold.co/400x400/A0522D/white?text=Baggy+Jeans',
+                'https://placehold.co/400x400/556B2F/white?text=Cargo+Pants',
+                'https://placehold.co/400x400/000000/white?text=Mini+Skirt'
+            ],
+            shoe: [
+                'https://placehold.co/400x400/D3D3D3/black?text=Platform+Boots',
+                'https://placehold.co/400x400/FFFFFF/black?text=Sneakers',
+                'https://placehold.co/400x400/8B4513/white?text=Loafers',
+                'https://placehold.co/400x400/FF69B4/white?text=Mary+Janes'
+            ]
+        };
+
+        // --- STATE MANAGEMENT ---
+        // Keeps track of which index is currently visible for each category
+        let currentIndex = {
+            top: 0,
+            bottom: 0,
+            shoe: 0
+        };
+
+        // --- INITIALIZATION ---
+        // Load initial images when page loads
+        window.onload = () => {
+            updateVisuals('top');
+            updateVisuals('bottom');
+            updateVisuals('shoe');
+        };
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Change Item
+         * Handles Next (+1) and Prev (-1) logic with array looping
+         */
+        function changeItem(type, direction) {
+            const arrayLength = wardrobe[type].length;
+            
+            // Calculate new index (handles negative numbers correctly for looping)
+            currentIndex[type] = (currentIndex[type] + direction + arrayLength) % arrayLength;
+            
+            updateVisuals(type);
+        }
+
+        /**
+         * Update Visuals
+         * Handles the image swap with a smooth fade transition
+         */
+        function updateVisuals(type) {
+            const imgElement = document.getElementById(`img-${type}`);
+            const newSrc = wardrobe[type][currentIndex[type]];
+
+            // 1. Fade out
+            imgElement.classList.add('fade-out');
+
+            // 2. Wait for fade out, swap source, then fade in
+            setTimeout(() => {
+                imgElement.src = newSrc;
+                
+                // Use onload to ensure image is ready before fading back in
+                imgElement.onload = () => {
+                    imgElement.classList.remove('fade-out');
+                };
+            }, 300); // Matches the CSS transition speed roughly
+        }
+
+        /**
+         * Shuffle All
+         * Randomizes all three sections at once
+         */
+        function shuffleAll() {
+            // Helper to get random index
+            const getRandom = (arr) => Math.floor(Math.random() * arr.length);
+
+            currentIndex.top = getRandom(wardrobe.top);
+            currentIndex.bottom = getRandom(wardrobe.bottom);
+            currentIndex.shoe = getRandom(wardrobe.shoe);
+
+            updateVisuals('top');
+            updateVisuals('bottom');
+            updateVisuals('shoe');
+        }
+    </script>
+</body>
+</html>
